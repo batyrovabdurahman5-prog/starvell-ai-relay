@@ -9,16 +9,20 @@ app.use((req, res, next) => {
   next();
 });
 
+// Ключ хранится на сервере — пользователям не нужно его вводить
+const GROQ_KEY = process.env.GROQ_API_KEY;
+
 app.post('/ai', async (req, res) => {
-  const { messages, apiKey, systemPrompt } = req.body;
-  if (!apiKey || !messages) return res.status(400).json({ error: 'Нет apiKey или messages' });
+  const { messages, systemPrompt } = req.body;
+  if (!messages) return res.status(400).json({ error: 'Нет messages' });
+  if (!GROQ_KEY) return res.status(500).json({ error: 'API ключ не настроен на сервере' });
 
   try {
     const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${apiKey}`
+        'Authorization': `Bearer ${GROQ_KEY}`
       },
       body: JSON.stringify({
         model: 'llama-3.3-70b-versatile',
